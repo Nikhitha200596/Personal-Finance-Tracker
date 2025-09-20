@@ -1,0 +1,24 @@
+// backend/middleware/authMiddleware.js
+const jwt = require("jsonwebtoken");
+
+const authMiddleware = (req, res, next) => {
+  try {
+    // ✅ log inside the middleware function
+    console.log("Authorization header:", req.headers.authorization);
+
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const token = authHeader.split(" ")[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = { id: decoded.id };
+    next();
+  } catch (err) {
+    res.status(401).json({ message: "Token invalid" });
+  }
+};
+
+module.exports = authMiddleware;
